@@ -123,7 +123,7 @@ final class MainWindowView: FlippedView {
     private func makeTab(_ section: AppSection) -> NSView {
         switch section {
         case .overview: OverviewView(monitor: monitor, preferences: preferences)
-        case .diagnostics: Self.host(DiagnosticsView(feed: monitor.dashboardFeed, monitor: monitor, preferences: preferences))
+        case .diagnostics: Self.host(DiagnosticsView(monitor: monitor, preferences: preferences))
         case .menuBar: Self.host(MenuBarSettingsView(preferences: preferences, monitor: monitor))
         case .cards: Self.host(DashboardSettingsView(preferences: preferences))
         case .appearance: Self.host(AppearanceSettingsView(preferences: preferences))

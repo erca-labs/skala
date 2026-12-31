@@ -221,16 +221,12 @@ final class SystemMonitor: ObservableObject {
         collectNow(forceProcesses: wantsProcesses)
     }
 
-    /// Captures a fresh snapshot including processes and copies a diagnostic prompt to the clipboard.
-    func copyDiagnosticPrompt(
-        options: DiagnosticPromptOptions = DiagnosticPromptOptions(),
-        temperatureUnit: TemperatureUnit
-    ) {
+    /// Captures a one-shot fresh snapshot (including process deltas) for Diagnostics.
+    func captureFreshState(completion: @escaping (LiveDataState) -> Void) {
         let engine = self.engine
         workQueue.async { [weak self] in
             let first = engine.sampleProcesses()
-            let needFollowUp = !first.hasCPUDeltas
-            if needFollowUp {
+            if !first.hasCPUDeltas {
                 Thread.sleep(forTimeInterval: 0.3)
             }
             let flags = CollectFlags(includeProcesses: true, includeDiskThroughput: true, includeGPU: true, includeSMC: true)
@@ -243,10 +239,21 @@ final class SystemMonitor: ObservableObject {
                     state.topCPUProcesses = procs.topCPU
                     state.topMemoryProcesses = procs.topMemory
                 }
-                let text = DiagnosticPromptBuilder.build(state: state, options: options, temperatureUnit: temperatureUnit)
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(text, forType: .string)
+                self.latestState = state
+                completion(state)
             }
+        }
+    }
+
+    /// Captures a fresh snapshot including processes and copies a diagnostic prompt to the clipboard.
+    func copyDiagnosticPrompt(
+        options: DiagnosticPromptOptions = DiagnosticPromptOptions(),
+        temperatureUnit: TemperatureUnit
+    ) {
+        captureFreshState { state in
+            let text = DiagnosticPromptBuilder.build(state: state, options: options, temperatureUnit: temperatureUnit)
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
         }
     }
 

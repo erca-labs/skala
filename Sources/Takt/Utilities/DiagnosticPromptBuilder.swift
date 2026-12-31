@@ -52,15 +52,19 @@ struct DiagnosticPromptOptions: Equatable {
 }
 
 enum DiagnosticPromptBuilder {
+    private static let timestampFormatter: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate, .withTime, .withSpaceBetweenDateAndTime]
+        return formatter
+    }()
+
     static func build(
         state: LiveDataState,
         options: DiagnosticPromptOptions,
         temperatureUnit: TemperatureUnit = .celsius
     ) -> String {
         let snap = state.snapshot
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withFullDate, .withTime, .withSpaceBetweenDateAndTime]
-        let timestamp = formatter.string(from: snap.timestamp)
+        let timestamp = timestampFormatter.string(from: snap.timestamp)
 
         var lines: [String] = []
         lines.append(options.goal.instructionBlock.trimmingCharacters(in: .whitespacesAndNewlines))

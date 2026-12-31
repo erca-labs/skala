@@ -81,7 +81,7 @@ final class WindowControllers: NSObject, NSWindowDelegate {
             return
         }
         let isShown = window.isVisible && !window.isMiniaturized && window.occlusionState.contains(.visible)
-        monitor.setDashboardOpen(isShown && (view.section == .overview || view.section == .diagnostics))
+        monitor.setDashboardOpen(isShown && view.section == .overview)
         monitor.setPreviewVisible(isShown && view.section == .menuBar)
     }
 

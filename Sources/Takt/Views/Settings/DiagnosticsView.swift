@@ -2,20 +2,21 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Static snapshot prompt builder. Intentionally does NOT subscribe to the 2s live feed,
+/// avoiding constant CoreText re-typesetting CPU burn and keeping text selection stable.
 struct DiagnosticsView: View {
-    @ObservedObject var feed: LiveFeed
     let monitor: SystemMonitor
     @ObservedObject var preferences: PreferencesStore
 
+    @State private var capturedState: LiveDataState
     @State private var options = DiagnosticPromptOptions()
+    @State private var promptText = ""
     @State private var notice: (text: String, isError: Bool)?
 
-    private var promptText: String {
-        DiagnosticPromptBuilder.build(
-            state: feed.state,
-            options: options,
-            temperatureUnit: preferences.config.temperatureUnit
-        )
+    init(monitor: SystemMonitor, preferences: PreferencesStore) {
+        self.monitor = monitor
+        self.preferences = preferences
+        _capturedState = State(initialValue: monitor.latestState)
     }
 
     var body: some View {
@@ -26,6 +27,32 @@ struct DiagnosticsView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onAppear {
+            rebuildPrompt()
+            if capturedState.topCPUProcesses.isEmpty {
+                captureFreshSnapshot(showConfirmation: false)
+            }
+        }
+        .onChange(of: options) { _, _ in rebuildPrompt() }
+        .onChange(of: preferences.config.temperatureUnit) { _, _ in rebuildPrompt() }
+    }
+
+    private func rebuildPrompt() {
+        promptText = DiagnosticPromptBuilder.build(
+            state: capturedState,
+            options: options,
+            temperatureUnit: preferences.config.temperatureUnit
+        )
+    }
+
+    private func captureFreshSnapshot(showConfirmation: Bool) {
+        monitor.captureFreshState { state in
+            capturedState = state
+            rebuildPrompt()
+            if showConfirmation {
+                showNotice("Snapshot updated.")
+            }
+        }
     }
 
     private var controlsBar: some View {
@@ -96,8 +123,7 @@ struct DiagnosticsView: View {
             }
 
             Button("Capture Fresh Snapshot") {
-                monitor.refreshManually()
-                showNotice("Snapshot updated.")
+                captureFreshSnapshot(showConfirmation: true)
             }
 
             Spacer()
