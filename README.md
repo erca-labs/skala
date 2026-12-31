@@ -16,6 +16,7 @@ A calm, fast, open-source macOS menu bar system monitor built with pure AppKit, 
 - **Network** — Live download/upload throughput, dual sparkline, active interface, local IP, session totals.
 - **Thermal & GPU** — macOS thermal state, GPU utilization (when exposed by `IOAccelerator`), and best-effort CPU temperature.
 - **Processes** — Top CPU and Memory processes with app icons, one-click Reveal in Finder, and safe Quit / Force Quit.
+- **Diagnostics Prompt Builder** — Generates a clean, local Markdown prompt with your live snapshot (Explain CPU & RAM, Find Optimizations, or Health Check) ready to paste into any assistant. Local IP and executable paths are off by default.
 
 ## Build & Run
 

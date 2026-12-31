@@ -221,6 +221,35 @@ final class SystemMonitor: ObservableObject {
         collectNow(forceProcesses: wantsProcesses)
     }
 
+    /// Captures a fresh snapshot including processes and copies a diagnostic prompt to the clipboard.
+    func copyDiagnosticPrompt(
+        options: DiagnosticPromptOptions = DiagnosticPromptOptions(),
+        temperatureUnit: TemperatureUnit
+    ) {
+        let engine = self.engine
+        workQueue.async { [weak self] in
+            let first = engine.sampleProcesses()
+            let needFollowUp = !first.hasCPUDeltas
+            if needFollowUp {
+                Thread.sleep(forTimeInterval: 0.3)
+            }
+            let flags = CollectFlags(includeProcesses: true, includeDiskThroughput: true, includeGPU: true, includeSMC: true)
+            let (snap, procs) = engine.collectSnapshot(flags: flags)
+            Task { @MainActor in
+                guard let self else { return }
+                var state = self.latestState
+                state.snapshot = snap
+                if let procs {
+                    state.topCPUProcesses = procs.topCPU
+                    state.topMemoryProcesses = procs.topMemory
+                }
+                let text = DiagnosticPromptBuilder.build(state: state, options: options, temperatureUnit: temperatureUnit)
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+            }
+        }
+    }
+
     func togglePause() {
         isPaused.toggle()
         latestState.isPaused = isPaused

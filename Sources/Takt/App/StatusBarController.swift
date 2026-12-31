@@ -310,6 +310,14 @@ final class StatusBarController: NSObject, NSWindowDelegate {
         dashboardItem.target = self
         menu.addItem(dashboardItem)
 
+        let diagItem = NSMenuItem(title: "Diagnostic Prompt…", action: #selector(openDiagnosticsAction), keyEquivalent: "")
+        diagItem.target = self
+        menu.addItem(diagItem)
+
+        let copyDiagItem = NSMenuItem(title: "Copy Diagnostic Prompt", action: #selector(copyDiagnosticPromptAction), keyEquivalent: "")
+        copyDiagItem.target = self
+        menu.addItem(copyDiagItem)
+
         let pauseItem = NSMenuItem(
             title: monitor.isPaused ? "Resume Monitoring" : "Pause Monitoring",
             action: #selector(togglePauseAction),
@@ -352,6 +360,14 @@ final class StatusBarController: NSObject, NSWindowDelegate {
 
     @objc private func openDashboardAction() {
         windows.showDashboard()
+    }
+
+    @objc private func openDiagnosticsAction() {
+        windows.show(section: .diagnostics)
+    }
+
+    @objc private func copyDiagnosticPromptAction() {
+        monitor.copyDiagnosticPrompt(temperatureUnit: preferences.config.temperatureUnit)
     }
 
     @objc private func openSettingsAction() {

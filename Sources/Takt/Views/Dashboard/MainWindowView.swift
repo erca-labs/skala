@@ -4,6 +4,7 @@ import SwiftUI
 
 enum AppSection: String, CaseIterable {
     case overview
+    case diagnostics
     case menuBar
     case cards
     case appearance
@@ -12,6 +13,7 @@ enum AppSection: String, CaseIterable {
     var title: String {
         switch self {
         case .overview: "Overview"
+        case .diagnostics: "Diagnostics"
         case .menuBar: "Menu Bar"
         case .cards: "Cards"
         case .appearance: "Appearance"
@@ -22,6 +24,7 @@ enum AppSection: String, CaseIterable {
     var symbolName: String {
         switch self {
         case .overview: "waveform.path.ecg"
+        case .diagnostics: "doc.text.magnifyingglass"
         case .menuBar: "menubar.rectangle"
         case .cards: "rectangle.grid.2x2"
         case .appearance: "paintpalette"
@@ -120,6 +123,7 @@ final class MainWindowView: FlippedView {
     private func makeTab(_ section: AppSection) -> NSView {
         switch section {
         case .overview: OverviewView(monitor: monitor, preferences: preferences)
+        case .diagnostics: Self.host(DiagnosticsView(feed: monitor.dashboardFeed, monitor: monitor, preferences: preferences))
         case .menuBar: Self.host(MenuBarSettingsView(preferences: preferences, monitor: monitor))
         case .cards: Self.host(DashboardSettingsView(preferences: preferences))
         case .appearance: Self.host(AppearanceSettingsView(preferences: preferences))
@@ -148,9 +152,9 @@ final class MainWindowView: FlippedView {
         let rowWidth = Self.sidebarWidth - 20
         sidebarBackground.place(NSRect(x: 0, y: 0, width: Self.sidebarWidth, height: bounds.height))
         monitorLabel.place(NSRect(x: 20, y: 14, width: 150, height: 15))
-        customizeLabel.place(NSRect(x: 20, y: 74, width: 150, height: 15))
+        customizeLabel.place(NSRect(x: 20, y: 104, width: 150, height: 15))
         for (index, row) in rows.enumerated() {
-            let y = index == 0 ? 33 : 93 + CGFloat(index - 1) * 30
+            let y = index < 2 ? 33 + CGFloat(index) * 30 : 123 + CGFloat(index - 2) * 30
             row.place(NSRect(x: 10, y: y, width: rowWidth, height: 27))
         }
         let footerY = bounds.height - 29
