@@ -2,6 +2,8 @@ import Darwin
 import Foundation
 
 /// Pure native libproc process sampler (no `/bin/ps` subprocess spawning).
+/// Groups helper processes under their outer `.app` bundle and computes both per-core
+/// and normalized total-Mac CPU percentages.
 final class ProcessCollector {
     private struct ProcEntry {
         let totalTimeNs: UInt64
@@ -10,12 +12,14 @@ final class ProcessCollector {
         let path: String
         let name: String
         let subtitle: String?
+        let appBundlePath: String?
     }
 
     private var previousEntries: [Int32: ProcEntry] = [:]
     private var lastSampleTime: UInt64 = 0
     private let timebaseNumer: UInt64
     private let timebaseDenom: UInt64
+    private let logicalCores: Double
     private let maxBaselineAgeNs: Double = 10_000_000_000 // Discard stale baselines > 10s
 
     init() {
@@ -23,6 +27,7 @@ final class ProcessCollector {
         mach_timebase_info(&info)
         self.timebaseNumer = UInt64(info.numer)
         self.timebaseDenom = UInt64(max(1, info.denom))
+        self.logicalCores = Double(max(1, ProcessInfo.processInfo.processorCount))
     }
 
     func resetBaseline() {
@@ -59,8 +64,8 @@ final class ProcessCollector {
         var newEntries: [Int32: ProcEntry] = [:]
         newEntries.reserveCapacity(count)
 
-        var samples: [ProcessSample] = []
-        samples.reserveCapacity(count)
+        var rawSamples: [ProcessSample] = []
+        rawSamples.reserveCapacity(count)
 
         var pathBuffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
 
@@ -106,7 +111,8 @@ final class ProcessCollector {
                     startUsec: startUsec,
                     path: cached.path,
                     name: cached.name,
-                    subtitle: cached.subtitle
+                    subtitle: cached.subtitle,
+                    appBundlePath: cached.appBundlePath
                 )
             } else {
                 let path: String
@@ -120,14 +126,15 @@ final class ProcessCollector {
                         }
                     }
                 }
-                let (name, subtitle) = Self.displayParts(from: path)
+                let (name, subtitle, bundlePath) = Self.displayParts(from: path)
                 entry = ProcEntry(
                     totalTimeNs: totalCpuNs,
                     startSec: startSec,
                     startUsec: startUsec,
                     path: path,
                     name: name,
-                    subtitle: subtitle
+                    subtitle: subtitle,
+                    appBundlePath: bundlePath
                 )
             }
 
@@ -143,14 +150,17 @@ final class ProcessCollector {
                 cpuPercent = max(0, (deltaNs / rawElapsedNs) * 100.0)
             }
 
-            samples.append(ProcessSample(
+            rawSamples.append(ProcessSample(
                 pid: pid,
                 name: entry.name,
                 subtitle: entry.subtitle,
                 executablePath: entry.path,
+                appBundlePath: entry.appBundlePath,
+                processCount: 1,
                 startSec: startSec,
                 startUsec: startUsec,
                 cpuPercent: cpuPercent,
+                normalizedCPUPercent: min(100, cpuPercent / logicalCores),
                 memoryBytes: memoryBytes
             ))
         }
@@ -158,23 +168,79 @@ final class ProcessCollector {
         previousEntries = newEntries
         lastSampleTime = nowTicks
 
-        let topCPU = Array(samples.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(limit))
-        let topMemory = Array(samples.sorted { $0.memoryBytes > $1.memoryBytes }.prefix(limit))
+        let grouped = Self.groupByApplication(rawSamples, logicalCores: logicalCores)
+        let topCPU = Array(grouped.sorted {
+            if abs($0.normalizedCPUPercent - $1.normalizedCPUPercent) > 0.05 {
+                return $0.normalizedCPUPercent > $1.normalizedCPUPercent
+            }
+            return $0.memoryBytes > $1.memoryBytes
+        }.prefix(limit))
+        let topMemory = Array(grouped.sorted { $0.memoryBytes > $1.memoryBytes }.prefix(limit))
         return (topCPU, topMemory, hasValidBaseline)
     }
 
-    private static func displayParts(from command: String) -> (name: String, subtitle: String?) {
+    private static func groupByApplication(_ samples: [ProcessSample], logicalCores: Double) -> [ProcessSample] {
+        var groups: [String: (main: ProcessSample, totalCPU: Double, totalMem: UInt64, count: Int)] = [:]
+        var standalone: [ProcessSample] = []
+        standalone.reserveCapacity(samples.count / 2)
+
+        for sample in samples {
+            guard let bundlePath = sample.appBundlePath else {
+                standalone.append(sample)
+                continue
+            }
+
+            if var existing = groups[bundlePath] {
+                existing.totalCPU += sample.cpuPercent
+                existing.totalMem &+= sample.memoryBytes
+                existing.count += 1
+                if isBetterMainProcess(sample, than: existing.main) {
+                    existing.main = sample
+                }
+                groups[bundlePath] = existing
+            } else {
+                groups[bundlePath] = (main: sample, totalCPU: sample.cpuPercent, totalMem: sample.memoryBytes, count: 1)
+            }
+        }
+
+        var result = standalone
+        result.reserveCapacity(standalone.count + groups.count)
+        for (_, group) in groups {
+            var item = group.main
+            item.cpuPercent = group.totalCPU
+            item.normalizedCPUPercent = min(100, group.totalCPU / logicalCores)
+            item.memoryBytes = group.totalMem
+            item.processCount = group.count
+            item.subtitle = group.count > 1 ? "\(group.count) processes" : group.main.subtitle
+            result.append(item)
+        }
+        return result
+    }
+
+    /// Prefer the main `.app/Contents/MacOS/<AppName>` executable over helper/framework subprocesses.
+    private static func isBetterMainProcess(_ candidate: ProcessSample, than current: ProcessSample) -> Bool {
+        let candidateIsMain = candidate.subtitle == nil && !candidate.executablePath.contains("/Frameworks/")
+        let currentIsMain = current.subtitle == nil && !current.executablePath.contains("/Frameworks/")
+        if candidateIsMain != currentIsMain {
+            return candidateIsMain
+        }
+        return candidate.executablePath.count < current.executablePath.count
+    }
+
+    private static func displayParts(from command: String) -> (name: String, subtitle: String?, appBundlePath: String?) {
         let exeName = (command as NSString).lastPathComponent
+        // Group by the OUTERMOST `.app/` so helper apps under `Contents/Frameworks/` merge into the parent app.
         if let appRange = command.range(of: ".app/") {
+            let bundlePath = String(command[..<appRange.upperBound].dropLast())
             let before = command[..<appRange.lowerBound]
             if let lastSlash = before.lastIndex(of: "/") {
                 let appName = String(before[before.index(after: lastSlash)...])
                 if !appName.isEmpty {
                     let subtitle = (exeName != appName && !exeName.isEmpty) ? exeName : nil
-                    return (appName, subtitle)
+                    return (appName, subtitle, bundlePath)
                 }
             }
         }
-        return (exeName, nil)
+        return (exeName, nil, nil)
     }
 }

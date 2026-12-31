@@ -108,9 +108,14 @@ struct ProcessSample: Identifiable, Sendable, Equatable {
     var name: String
     var subtitle: String? = nil
     var executablePath: String
+    var appBundlePath: String? = nil
+    var processCount: Int = 1
     var startSec: UInt64 = 0
     var startUsec: UInt64 = 0
+    /// Per-core CPU % (Activity Monitor scale, 0…100 × logicalCores).
     var cpuPercent: Double
+    /// Total Mac CPU % (0…100, matching the CPU card).
+    var normalizedCPUPercent: Double = 0
     var memoryBytes: UInt64
 }
 

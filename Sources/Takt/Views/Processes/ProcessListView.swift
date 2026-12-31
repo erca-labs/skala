@@ -112,14 +112,30 @@ final class ProcessListView: FlippedView, NSTableViewDataSource, NSTableViewDele
 
     private func configure(_ cell: ProcessCellView, row: Int) {
         let process = rows[row]
-        let value = sortMode == .cpu
-            ? "\(Int(process.cpuPercent.rounded()))%"
-            : Formatters.bytes(process.memoryBytes, decimals: 0)
-        cell.toolTip = process.subtitle.map { "\($0) · PID \(process.pid)" } ?? "PID \(process.pid)"
+        let cpuVal = process.normalizedCPUPercent
+        let value: String
+        if sortMode == .cpu {
+            if cpuVal >= 0.5 {
+                value = "\(Int(cpuVal.rounded()))%"
+            } else if cpuVal >= 0.15 {
+                value = "<1%"
+            } else {
+                value = "0%"
+            }
+        } else {
+            value = Formatters.bytes(process.memoryBytes, decimals: 0)
+        }
+
+        let perCore = String(format: "%.1f%% of one core", process.cpuPercent)
+        if process.processCount > 1 {
+            cell.toolTip = "\(process.name) · \(process.processCount) processes · \(perCore) · PID \(process.pid)"
+        } else {
+            cell.toolTip = "\(perCore) · PID \(process.pid)"
+        }
         cell.content = .init(
             name: process.name,
             value: value,
-            isHot: sortMode == .cpu && process.cpuPercent >= 50,
+            isHot: sortMode == .cpu && cpuVal >= 35,
             icon: showIcons ? monitor.icon(for: process) : nil
         )
     }
@@ -175,24 +191,52 @@ final class ProcessListView: FlippedView, NSTableViewDataSource, NSTableViewDele
 
     @objc private func reveal(_ sender: NSMenuItem) {
         guard let process = sender.representedObject as? ProcessSample else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: process.executablePath)])
+        let targetPath = process.appBundlePath ?? process.executablePath
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: targetPath)])
     }
 
     @objc private func confirmQuit(_ sender: NSMenuItem) {
         guard let process = sender.representedObject as? ProcessSample, let window else { return }
         let alert = NSAlert()
-        alert.messageText = "Quit \(process.name)?"
-        alert.informativeText = "PID \(process.pid) — \(process.executablePath)"
-        alert.addButton(withTitle: "Quit (SIGTERM)")
-        alert.addButton(withTitle: "Force Quit (SIGKILL)").hasDestructiveAction = true
+        if process.processCount > 1 {
+            alert.messageText = "Quit \(process.name)?"
+            alert.informativeText = "Quits the main app and its \(process.processCount - 1) helper processes (PID \(process.pid))."
+        } else {
+            alert.messageText = "Quit \(process.name)?"
+            alert.informativeText = "PID \(process.pid) — \(process.executablePath)"
+        }
+        alert.addButton(withTitle: "Quit")
+        alert.addButton(withTitle: "Force Quit").hasDestructiveAction = true
         alert.addButton(withTitle: "Cancel")
         alert.beginSheetModal(for: window) { [weak self] response in
             switch response {
-            case .alertFirstButtonReturn: self?.send(SIGTERM, to: process)
-            case .alertSecondButtonReturn: self?.send(SIGKILL, to: process)
+            case .alertFirstButtonReturn: self?.quit(process, force: false)
+            case .alertSecondButtonReturn: self?.quit(process, force: true)
             default: break
             }
         }
+    }
+
+    private func quit(_ process: ProcessSample, force: Bool) {
+        // Recheck start time before signaling via either NSRunningApplication or kill.
+        guard let start = ProcessCollector.processStartTime(pid: process.pid),
+              start.sec == process.startSec,
+              start.usec == process.startUsec else {
+            showError(title: "Couldn't quit \(process.name)", message: "PID \(process.pid) has already exited or changed.")
+            monitor.refreshManually()
+            return
+        }
+        // For `.app` bundles, terminate via NSRunningApplication so macOS shuts down helpers cleanly.
+        if process.appBundlePath != nil, let runningApp = NSRunningApplication(processIdentifier: process.pid) {
+            let started = force ? runningApp.forceTerminate() : runningApp.terminate()
+            if started {
+                DispatchQueue.main.asyncAfter(deadline: .now() + (force ? 0.3 : 0.6)) { [weak monitor] in
+                    monitor?.refreshManually()
+                }
+                return
+            }
+        }
+        send(force ? SIGKILL : SIGTERM, to: process)
     }
 
     private func send(_ signal: Int32, to process: ProcessSample) {

@@ -149,15 +149,16 @@ enum DiagnosticPromptBuilder {
             let memProcs = Array(state.topMemoryProcesses.prefix(options.maxProcessesPerList))
 
             if !cpuProcs.isEmpty {
-                lines.append("### Top Processes by CPU")
+                lines.append("### Top Apps & Processes by CPU")
                 for proc in cpuProcs {
-                    lines.append(processLine(proc, metric: String(format: "%.1f%% CPU", proc.cpuPercent), includePath: options.includeExecutablePaths))
+                    let metric = String(format: "%.1f%% total (%.1f%% per-core)", proc.normalizedCPUPercent, proc.cpuPercent)
+                    lines.append(processLine(proc, metric: metric, includePath: options.includeExecutablePaths))
                 }
                 lines.append("")
             }
 
             if !memProcs.isEmpty {
-                lines.append("### Top Processes by Memory (Physical Footprint)")
+                lines.append("### Top Apps & Processes by Memory (Physical Footprint)")
                 for proc in memProcs {
                     lines.append(processLine(proc, metric: Formatters.bytes(proc.memoryBytes, decimals: 1), includePath: options.includeExecutablePaths))
                 }
@@ -169,9 +170,12 @@ enum DiagnosticPromptBuilder {
     }
 
     private static func processLine(_ proc: ProcessSample, metric: String, includePath: Bool) -> String {
-        let label = proc.subtitle.map { "\(proc.name) (\($0))" } ?? proc.name
+        let label = proc.processCount > 1
+            ? "\(proc.name) (\(proc.processCount) processes)"
+            : (proc.subtitle.map { "\(proc.name) (\($0))" } ?? proc.name)
         if includePath {
-            return "- \(label): \(metric) — PID \(proc.pid) — `\(proc.executablePath)`"
+            let path = proc.appBundlePath ?? proc.executablePath
+            return "- \(label): \(metric) — PID \(proc.pid) — `\(path)`"
         }
         return "- \(label): \(metric)"
     }
