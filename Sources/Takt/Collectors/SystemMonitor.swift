@@ -488,7 +488,8 @@ final class SystemMonitor: ObservableObject {
                         self.collectProcessesAsync(scheduleFollowUpIfNoDelta: false)
                     }
                     self.followUpProcessWork = work
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
+                    // Wait 1.0s so the first CPU delta reflects steady-state instead of window-open burst.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
                 } else {
                     self.latestState.isSamplingProcesses = false
                     self.pushToVisibleFeeds()
