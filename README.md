@@ -1,0 +1,49 @@
+# Takt
+
+A calm, fast, open-source macOS menu bar system monitor built with pure AppKit, SwiftUI, and native Apple system APIs.
+
+- **Clean native design** — Tabular digits, hairline dividers, subtle semantic color, zero visual noise, adaptive Light & Dark Mode.
+- **Free & open source** — MIT licensed, zero telemetry, zero external dependencies.
+- **Low overhead** — Lightweight menu bar polling; per-process sampling runs only while a process list is visible. Live surfaces are plain AppKit/CoreGraphics (SwiftUI is used only for the settings forms), and the main window is fully released when closed.
+- **Deeply customizable** — Choose, reorder, and restyle every menu bar item with a live preview. Toggle and reorder popover cards, pick an accent palette, switch presets, and export/import your config as JSON.
+
+## What It Monitors
+
+- **CPU** — Total, user/system split, load averages, live sparkline, expandable per-core grid.
+- **Memory** — Used/total, pressure level, Active / Wired / Compressed / Cached breakdown, swap usage.
+- **Battery** — Charge, time remaining, live wattage draw, cycle count, health percentage, temperature.
+- **Disk** — Real data-volume capacity (`/System/Volumes/Data`) and live read/write throughput.
+- **Network** — Live download/upload throughput, dual sparkline, active interface, local IP, session totals.
+- **Thermal & GPU** — macOS thermal state, GPU utilization (when exposed by `IOAccelerator`), and best-effort CPU temperature.
+- **Processes** — Top CPU and Memory processes with app icons, one-click Reveal in Finder, and safe Quit / Force Quit.
+
+## Build & Run
+
+Requires macOS 14+ and Swift 6 / Xcode 16+.
+
+```bash
+# Quick build & package into dist/Takt.app
+chmod +x scripts/build-app.sh
+./scripts/build-app.sh
+
+# Launch
+open dist/Takt.app
+```
+
+Or open `Package.swift` directly in Xcode.
+
+## Keyboard Shortcuts (Popover & Windows)
+
+- `⌘D` — Open Full Dashboard window
+- `⌘,` — Open Settings & Live Menu Bar Customizer
+- `⌘1` / `⌘2` — Switch between Overview and Processes
+- `⌘R` — Refresh now
+- `⌘Q` — Quit Takt
+
+## Configuration Export / Import
+
+In **Settings → About & Config**, you can copy/export your layout, menu bar widgets, and theme as a JSON file, or import someone else's preset.
+
+## License
+
+MIT
