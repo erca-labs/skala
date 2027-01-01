@@ -181,7 +181,7 @@ final class CardHeaderView: FlippedView {
             let size = view.naturalSize
             let width = min(size.width, max(0, x - title.frame.maxX - 6))
             x -= width
-            view.place(NSRect(x: x, y: ((bounds.height - size.height) / 2).rounded(), width: width, height: size.height))
+            view.place(NSRect(x: x, y: ((bounds.height - size.height) / 2).rounded(.down), width: width, height: size.height))
             x -= 7
         }
     }

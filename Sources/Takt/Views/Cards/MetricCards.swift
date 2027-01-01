@@ -40,20 +40,11 @@ private final class CPUCard: MetricCardView {
         let color = calmBarColor(percent: cpu.totalUsage, accent: theme.accent)
         let textColor = cpu.totalUsage >= 75 ? color : NSColor.labelColor
 
-        if isCompact && !isExpanded {
-            values.set(Formatters.percent(cpu.totalUsage), font: TaktFont.rounded(14), color: textColor)
-        } else {
-            let sysColor = TaktTheme.warnColor.withAlphaComponent(0.9)
-            values.runs = [
-                TextRun(text: "User \(Int(cpu.userUsage.rounded()))%", font: TaktFont.rounded(10.5, .medium), color: .secondaryLabelColor, gap: 6),
-                TextRun(text: "Sys \(Int(cpu.systemUsage.rounded()))%", font: TaktFont.rounded(10.5, .medium), color: sysColor, gap: 10),
-                TextRun(text: Formatters.percent(cpu.totalUsage), font: TaktFont.rounded(15), color: textColor)
-            ]
-        }
+        // One number, open or closed. The user/system split is in the details.
+        values.set(Formatters.percent(cpu.totalUsage), font: TaktFont.rounded(isCompact ? 14 : 15), color: textColor)
 
         compactBar.isHidden = !isCompact
         chart.isHidden = isCompact
-        split.isHidden = !isCompact
         compactBar.set(fraction: cpu.totalUsage / 100, color: color)
         chart.content = .init(
             values: context.state.history.cpuTotal, secondary: context.state.history.cpuSystem,
@@ -63,7 +54,8 @@ private final class CPUCard: MetricCardView {
         grid.set(cpu.coreUsages, accent: theme.accent)
         cores.set("\(cpu.physicalCores)P / \(cpu.logicalCores)T")
         split.set("\(Int(cpu.userUsage.rounded()))% / \(Int(cpu.systemUsage.rounded()))%")
-        load.set(String(format: "%.2f · %.2f · %.2f", cpu.loadAverage.one, cpu.loadAverage.five, cpu.loadAverage.fifteen))
+        load.set([cpu.loadAverage.one, cpu.loadAverage.five, cpu.loadAverage.fifteen]
+            .map { String(format: $0 < 9.95 ? "%.1f" : "%.0f", $0) }.joined(separator: " · "))
         model.set(cpu.modelName, font: TaktFont.system(10, .regular), color: .tertiaryLabelColor)
     }
 
@@ -80,8 +72,7 @@ private final class CPUCard: MetricCardView {
     override var detailHeight: CGFloat { gridBlock + StatCellView.height + 8 + 13 }
     override func layoutDetail(in rect: NSRect) {
         grid.place(NSRect(x: 0, y: 0, width: rect.width, height: grid.fittingHeight))
-        let cols: [NSView] = isCompact ? [cores, split, load] : [cores, load]
-        Self.columns(cols, in: NSRect(x: 0, y: gridBlock, width: rect.width, height: StatCellView.height))
+        Self.columns([cores, split, load], in: NSRect(x: 0, y: gridBlock, width: rect.width, height: StatCellView.height))
         model.place(NSRect(x: 0, y: rect.height - 13, width: rect.width, height: 13))
     }
 }
