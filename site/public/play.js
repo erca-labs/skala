@@ -1,5 +1,5 @@
 // The scenes further down. Each one shows one thing happening, and can be done again by hand.
-import { $, $$, still, pct, gb, mac, card, paintCard, panel, paint, row, icon, put, water } from './takt.js';
+import { $, $$, still, pct, gb, mac, card, paintCard, panel, paint, row, icon, put, water } from './skala.js';
 
 /* One number, and the rest when you click */
 {
@@ -19,7 +19,7 @@ import { $, $$, still, pct, gb, mac, card, paintCard, panel, paint, row, icon, p
     if (gone.has('Video Editor')) m.doing.video = false;
     const [text, c] = m.status(); if (said.textContent != text) said.textContent = text; $('.dot', plate).style.setProperty('--c', `var(--${c})`); plate.classList.toggle('cool', c == 'ok');
     $('.total', plate).textContent = pct(m.now.cpu);
-    const rows = m.apps('cpu').filter(r => !gone.has(r[0]) && !/Takt|WindowServer/.test(r[0]));
+    const rows = m.apps('cpu').filter(r => !gone.has(r[0]) && !/Skala|WindowServer/.test(r[0]));
     rows.forEach((r, i) => { // The same button for the same app, so that the focus stays where it is.
       let li = $(`[data-app="${r[0]}"]`, list); if (!li) { li = document.createElement('li'); li.dataset.app = r[0]; li.innerHTML = '<button type="button" aria-haspopup="true"></button>'; }
       put(li.firstChild, row(r, 'cpu')); if (list.children[i] != li) list.insertBefore(li, list.children[i] || null);

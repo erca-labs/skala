@@ -1,4 +1,4 @@
-// A sample of Takt that works. The rules for words and colours are the app's own: see MetricCards.swift and OverviewView.calmStatus.
+// A sample of Skala that works. The rules for words and colours are the app's own: see MetricCards.swift and OverviewView.calmStatus.
 export const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -13,7 +13,7 @@ const spark = (list, top, other) => `<svg class="spark" viewBox="0 0 300 28" pre
 const levels = { Normal: 'var(--accent)', Elevated: 'var(--warn)', Critical: 'var(--critical)', Nominal: 'var(--ok)', Warm: 'var(--warn)', High: 'var(--serious)' };
 const jitter = { cpu: 1.2, down: .8, up: .1, read: 18, write: 9, temp: .7, gpu: 2.5, watts: .5, video: 1.5, tabs: .5 };
 
-/* A sample Mac, and what Takt says about it */
+/* A sample Mac, and what Skala says about it */
 export function mac(doing = {}) {
   const now = { cpu: 8, app: 5.4, wired: 2.6, packed: 1.6, down: 0, up: 0, read: 0, write: .03, temp: 55, gpu: 9, watts: 11.5, video: 0, tabs: 0 };
   const past = { cpu: [], down: [], up: [], gpu: [], disk: [] };
@@ -56,12 +56,12 @@ export function mac(doing = {}) {
   };
   const status = () => { const { level } = memory(), h = heat();
     return level == 'Critical' ? ['Under heavy load', 'critical'] : h == 'High' || now.cpu >= 85 ? ['Working hard', 'serious'] : h == 'Warm' || level == 'Elevated' ? ['Running warm', 'warn'] : ['Running smoothly', 'ok']; };
-  const apps = sort => [['Video Editor', now.video, doing.video ? 1.9 : 0, '#c98512'], ['Browser', now.tabs, doing.tabs ? 4.8 : 1.3, '#2466e0'], ['WindowServer', 1.4 + now.cpu * .02, .4, '#6b7280'], ['Music', .8, .3, '#c73355'], ['Mail', .3, .4, '#2a8ad0'], ['Finder', .2, .1, '#3b7dd8'], ['Notes', .05, .1, '#c98a1a'], ['Takt', .02, .02, '#1b55c4']]
+  const apps = sort => [['Video Editor', now.video, doing.video ? 1.9 : 0, '#c98512'], ['Browser', now.tabs, doing.tabs ? 4.8 : 1.3, '#2466e0'], ['WindowServer', 1.4 + now.cpu * .02, .4, '#6b7280'], ['Music', .8, .3, '#c73355'], ['Mail', .3, .4, '#2a8ad0'], ['Finder', .2, .1, '#3b7dd8'], ['Notes', .05, .1, '#c98a1a'], ['Skala', .02, .02, '#1b55c4']]
     .filter(r => r[2]).sort((a, b) => sort == 'memory' ? b[2] - a[2] : b[1] - a[1]);
   return { now, doing, step, memory, cards, status, apps };
 }
 
-/* Takt's window */
+/* Skala's window */
 const names = { cpu: 'CPU', memory: 'Memory', network: 'Network', disk: 'Disk', battery: 'Battery', thermal: 'Thermal' };
 export const icon = i => `<svg aria-hidden="true"><use href="#${i}"/></svg>`;
 export const card = (k, id) => `<div class="card" data-card="${k}"><button type="button" aria-expanded="false" aria-controls="${id}-${k}"><span class="line">${icon(k)}${names[k]}<span class="v"></span>${icon('more')}</span>${/network|thermal/.test(k) ? '' : '<span class="bar"></span>'}</button><div class="more" id="${id}-${k}" hidden></div></div>`;

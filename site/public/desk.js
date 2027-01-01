@@ -1,19 +1,19 @@
-// The first screen: a Mac's desktop, with Takt in the menu bar.
-import { $, $$, still, pct, mac, panel, paint, icon, put, water } from './takt.js';
+// The first screen: a Mac's desktop, with Skala in the menu bar.
+import { $, $$, still, pct, mac, panel, paint, icon, put, water } from './skala.js';
 
-const desk = $('.desk'), takt = $('.takt'), item = $('.item'), sea = $('.desk .sea');
+const desk = $('.desk'), skala = $('.skala'), item = $('.item'), sea = $('.desk .sea');
 const m = mac({ video: false, tabs: false, plug: false }), { now, doing } = m;
 const view = { open: new Set(), paused: false, tab: 'cards', sort: 'cpu' };
 let isOpen = true, seen = true, hurry = 0, timer;
 
-takt.innerHTML = panel('desk');
-const list = $('.cards', takt); $('.state', takt).setAttribute('role', 'status');
+skala.innerHTML = panel('desk');
+const list = $('.cards', skala); $('.state', skala).setAttribute('role', 'status');
 function draw() {
-  paint(takt, m, view);
+  paint(skala, m, view);
   put(item, icon('cpu') + pct(now.cpu) + icon('memory') + pct(m.memory().used / .16));
 }
 function fit() { let h = 24 - 6; for (const el of list.children) h += el.offsetHeight + 6; list.style.height = h + 'px'; }
-function show() { takt.classList.toggle('away', !isOpen); item.setAttribute('aria-expanded', isOpen); }
+function show() { skala.classList.toggle('away', !isOpen); item.setAttribute('aria-expanded', isOpen); }
 
 /* As busy as the Mac, and at rest when nothing happens, so that this page is quiet too. */
 let load = .08, phase = 2, speed = 2.6, before = 0, frame = 0;
@@ -40,9 +40,9 @@ list.onclick = e => {
   const k = el.dataset.card, o = view.open; o.has(k) ? o.delete(k) : o.add(k); draw(); fit();
   if (o.has(k)) requestAnimationFrame(() => { const end = el.offsetTop - list.offsetTop + el.offsetHeight + 12 - Math.min(list.scrollHeight, parseFloat(getComputedStyle(list).maxHeight)); if (end > list.scrollTop) list.scrollTo({ top: end, behavior: still.matches ? 'auto' : 'smooth' }); });
 };
-$('.tabs', takt).onclick = e => { if (e.target.dataset.tab) { view.tab = e.target.dataset.tab; draw(); if (view.tab == 'cards') fit(); } };
-$('.sort', takt).onclick = e => { if (e.target.dataset.sort) { view.sort = e.target.dataset.sort; draw(); } };
-$('.pause', takt).onclick = () => { view.paused = !view.paused; draw(); stir(); };
+$('.tabs', skala).onclick = e => { if (e.target.dataset.tab) { view.tab = e.target.dataset.tab; draw(); if (view.tab == 'cards') fit(); } };
+$('.sort', skala).onclick = e => { if (e.target.dataset.sort) { view.sort = e.target.dataset.sort; draw(); } };
+$('.pause', skala).onclick = () => { view.paused = !view.paused; draw(); stir(); };
 $$('.download').forEach(b => b.onclick = () => b.nextElementSibling.textContent = 'Not released yet. The download starts here on launch day.'); // Become links to the .dmg at launch.
 
 /* Every two seconds, like the app. Not at all when nobody is looking. */
