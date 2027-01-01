@@ -73,7 +73,7 @@ final class CollectorTests: XCTestCase {
 
         let network = NetworkCollector().collect()
         // The way out according to macOS. There is none when offline, and through a VPN it isn't one of the Mac's own.
-        let way = try run("/sbin/route", "-n", "get", "default").firstMatch(of: /interface: (en\d+)/)
+        let way = try run("/sbin/route", "-n", "get", "default").firstMatch(of: #/interface: (en\d+)/#)
         print("network: \(network.interfaceName), macOS says \(way.map { String($0.1) } ?? "none")")
         if let way {
             XCTAssertTrue(network.isConnected)
