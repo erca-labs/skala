@@ -24,6 +24,13 @@ let package = Package(
                 .linkedFramework("ServiceManagement"),
                 .linkedFramework("SystemConfiguration")
             ]
+        ),
+        .testTarget(
+            name: "SkalaTests",
+            dependencies: ["Skala"],
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
         )
     ]
 )
