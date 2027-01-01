@@ -3,17 +3,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "Takt",
+    name: "Skala",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "Takt", targets: ["Takt"])
+        .executable(name: "Skala", targets: ["Skala"])
     ],
     targets: [
         .executableTarget(
-            name: "Takt",
-            path: "Sources/Takt",
+            name: "Skala",
+            path: "Sources/Skala",
             swiftSettings: [
                 .swiftLanguageMode(.v5)
             ],

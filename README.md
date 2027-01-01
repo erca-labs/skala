@@ -1,6 +1,8 @@
-# Takt
+# Skala
 
-A calm, fast, open-source macOS menu bar system monitor built with pure AppKit, SwiftUI, and native Apple system APIs.
+A free, simple and beautiful monitor for your Mac. It sits in the menu bar and shows CPU, memory, battery and more at a glance.
+
+Skala is Swedish for scale, the marks you measure by. There is no download yet, so [build it yourself](#build--run) for now.
 
 - **Clean native design** — Tabular digits, hairline dividers, subtle semantic color, zero visual noise, adaptive Light & Dark Mode.
 - **Free & open source** — MIT licensed, zero telemetry, zero external dependencies.
@@ -23,12 +25,12 @@ A calm, fast, open-source macOS menu bar system monitor built with pure AppKit, 
 Requires macOS 14+ and Swift 6 / Xcode 16+.
 
 ```bash
-# Quick build & package into dist/Takt.app
+# Quick build & package into dist/Skala.app
 chmod +x scripts/build-app.sh
 ./scripts/build-app.sh
 
 # Launch
-open dist/Takt.app
+open dist/Skala.app
 ```
 
 Or open `Package.swift` directly in Xcode.
@@ -39,7 +41,7 @@ Or open `Package.swift` directly in Xcode.
 - `⌘,` — Open Settings & Live Menu Bar Customizer
 - `⌘1` / `⌘2` — Switch between Overview and Processes
 - `⌘R` — Refresh now
-- `⌘Q` — Quit Takt
+- `⌘Q` — Quit Skala
 
 ## Configuration Export / Import
 

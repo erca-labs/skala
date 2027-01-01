@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_NAME="Takt"
+APP_NAME="Skala"
 BUILD_DIR="$ROOT_DIR/.build/release"
 DIST_DIR="$ROOT_DIR/dist"
 APP_BUNDLE="$DIST_DIR/$APP_NAME.app"
@@ -30,15 +30,15 @@ cat > "$CONTENTS/Info.plist" << 'EOF'
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>Takt</string>
+    <string>Skala</string>
     <key>CFBundleIdentifier</key>
-    <string>dev.takt.monitor</string>
+    <string>dev.erca.skala</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Takt</string>
+    <string>Skala</string>
     <key>CFBundleDisplayName</key>
-    <string>Takt</string>
+    <string>Skala</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -54,7 +54,7 @@ cat > "$CONTENTS/Info.plist" << 'EOF'
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>MIT License © 2026 Takt Contributors</string>
+    <string>MIT License © 2026 ercadev</string>
 </dict>
 </plist>
 EOF
