@@ -42,7 +42,8 @@ list.onclick = e => {
 $('.tabs', skala).onclick = e => { if (e.target.dataset.tab) { view.tab = e.target.dataset.tab; draw(); if (view.tab == 'cards') fit(); } };
 $('.sort', skala).onclick = e => { if (e.target.dataset.sort) { view.sort = e.target.dataset.sort; draw(); } };
 $('.pause', skala).onclick = () => { view.paused = !view.paused; draw(); stir(); };
-$$('.download').forEach(b => b.onclick = () => b.nextElementSibling.textContent = 'Not released yet. The download starts here on launch day.'); // Become links to the .dmg at launch.
+/* The download starts by itself. macOS stops the app the first time, so say so while it is on its way. */
+$$('.download').forEach(b => b.onclick = () => { b.nextElementSibling.innerHTML = 'Your Mac will stop it the first time. <a href="#open">Here is how to open it</a>'; $('#open').open = true; });
 
 /* Every two seconds, like the app. Not at all when nobody is looking. */
 function tick() {

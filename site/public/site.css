@@ -23,8 +23,8 @@ svg:has(> use) { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-lin
 .words { padding: clamp(64px, 13svh, 136px) 0 300px; }
 h1 { max-width: 12.5em; font-size: clamp(36px, 4.5vw, 60px); font-weight: 640; line-height: 1.06; letter-spacing: -.032em; text-wrap: balance; }
 .words p { max-width: 27em; margin: 22px 0 30px; font-size: clamp(17px, 1.45vw, 20px); color: var(--quiet); text-wrap: pretty; }
-.button { min-height: 52px; padding: 0 28px; border-radius: 26px; background: var(--ink); color: var(--sky); font-weight: 600; transition: transform .12s; } .button:active { transform: scale(.97); }
-small { display: block; text-wrap: balance; min-height: 1.5em; margin-top: 14px; font-size: 15px; color: var(--quiet); }
+.button { display: inline-flex; align-items: center; text-decoration: none; min-height: 52px; padding: 0 28px; border-radius: 26px; background: var(--ink); color: var(--sky); font-weight: 600; transition: transform .12s; } .button:active { transform: scale(.97); }
+small { display: block; text-wrap: balance; min-height: 1.5em; margin-top: 14px; font-size: 15px; color: var(--quiet); } small a { color: inherit; text-underline-offset: .2em; }
 @media (hover: hover) { .button:hover { background: light-dark(#26365a, #fff); } }
 
 .field { position: absolute; z-index: -1; left: calc(50% - 50vw); bottom: 0; width: 100vw; height: 290px; background: var(--blue); }

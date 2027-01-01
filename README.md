@@ -1,8 +1,14 @@
 # Skala
 
+[![Skala's window under the menu bar of a Mac, over a blue scale with one mark at 8%](site/public/share.png)](https://erca-labs.github.io/skala/)
+
 A free, simple and beautiful monitor for your Mac. It sits in the menu bar and shows CPU, memory, battery and more at a glance.
 
-Skala is Swedish for scale, the marks you measure by. There is no download yet, so [build it yourself](#build--run) for now.
+Skala is Swedish for scale, the marks you measure by.
+
+[Download the latest version](https://github.com/erca-labs/skala/releases/latest/download/Skala.dmg). It works on Apple silicon and Intel, with macOS 14 or newer.
+Your Mac stops it the first time, because Apple hasn't checked the app. Choose Done, then open System Settings, go to
+Privacy & Security, and click Open Anyway.
 
 - **Clean native design** — Tabular digits, hairline dividers, subtle semantic color, zero visual noise, adaptive Light & Dark Mode.
 - **Free & open source** — MIT licensed, zero telemetry, zero external dependencies.
@@ -55,7 +61,8 @@ In **Settings → About & Config**, you can copy/export your layout, menu bar wi
 
 ## Design
 
-Read [docs/brand.md](docs/brand.md) before changing how Skala looks or sounds. The landing page is plain files in `site/public`.
+Read [docs/brand.md](docs/brand.md) before changing how Skala looks or sounds. The landing page is plain files in `site/public`. It goes to [erca-labs.github.io/skala](https://erca-labs.github.io/skala/)
+when you run ["Landing page"](https://github.com/erca-labs/skala/actions/workflows/pages.yml).
 
 ## License
 
