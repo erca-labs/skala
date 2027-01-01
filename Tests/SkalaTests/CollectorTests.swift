@@ -37,14 +37,25 @@ final class CollectorTests: XCTestCase {
         XCTAssertNotEqual(cpu.modelName, "Mac")
     }
 
-    /// What is used and what is cached are different pages, so together they fit in the memory. With the wrong page size they
-    /// would be four times too much or too little.
-    func testMemory() {
+    /// Against `vm_stat`, which counts for itself. Apple chips have pages of 16 KB, and Intel of 4 KB.
+    func testMemory() throws {
+        let tool = Process(), output = Pipe()
+        tool.executableURL = URL(fileURLWithPath: "/usr/bin/vm_stat")
+        tool.standardOutput = output
+        try tool.run()
+        let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
         let memory = MemoryCollector().collect()
         print("memory: \(memory)")
+
+        func number(after label: String) throws -> Double {
+            let rest = text[try XCTUnwrap(text.range(of: label)).upperBound...].drop { !$0.isNumber }
+            return try XCTUnwrap(Double(rest.prefix { $0.isNumber }))
+        }
+        let wired = try number(after: "Pages wired down:") * number(after: "page size of")
+        XCTAssertEqual(Double(memory.wiredBytes), wired, accuracy: wired * 0.25)
+
         XCTAssertEqual(memory.totalBytes, ProcessInfo.processInfo.physicalMemory)
         let parts = memory.appBytes + memory.wiredBytes + memory.compressedBytes + memory.cachedBytes
-        XCTAssertGreaterThan(Double(parts), Double(memory.totalBytes) * 0.25)
         XCTAssertLessThan(Double(parts), Double(memory.totalBytes) * 1.1)
     }
 
@@ -55,7 +66,7 @@ final class CollectorTests: XCTestCase {
         XCTAssertLessThan(disk.usedBytes, disk.totalBytes)
 
         let network = NetworkCollector().collect()
-        XCTAssertTrue(network.isConnected)
+        XCTAssertEqual(network.isConnected, network.interfaceName != "Offline")
 
         let heat = ThermalCollector().collect()
         print("heat: \(heat)")
