@@ -269,9 +269,7 @@ final class SystemMonitor: ObservableObject {
     }
 
     func icon(for process: ProcessSample) -> NSImage {
-        let cacheKey = process.pid == ProcessInfo.processInfo.processIdentifier
-            ? "__skala_self__"
-            : process.executablePath
+        let cacheKey = process.executablePath
         if let cached = iconCache[cacheKey] {
             return cached
         }
@@ -279,10 +277,7 @@ final class SystemMonitor: ObservableObject {
             iconCache.removeAll(keepingCapacity: true)
         }
         let image: NSImage
-        if process.pid == ProcessInfo.processInfo.processIdentifier {
-            image = .skalaSymbol("waveform.path.ecg", size: 13, weight: .medium, color: .textColor)
-                ?? Self.thumbnail(NSWorkspace.shared.icon(forFile: process.executablePath))
-        } else if let appRange = process.executablePath.range(of: ".app/") {
+        if let appRange = process.executablePath.range(of: ".app/") {
             let bundlePath = String(process.executablePath[..<appRange.upperBound]).dropLast()
             image = Self.thumbnail(NSWorkspace.shared.icon(forFile: String(bundlePath)))
         } else if let app = NSRunningApplication(processIdentifier: process.pid), let appIcon = app.icon {

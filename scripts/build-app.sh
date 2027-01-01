@@ -21,6 +21,7 @@ mkdir -p "$MACOS" "$RESOURCES"
 
 cp "$BIN_PATH" "$MACOS/$APP_NAME"
 chmod +x "$MACOS/$APP_NAME"
+cp "$ROOT_DIR/Resources/Skala.icns" "$ROOT_DIR/Resources/Assets.car" "$RESOURCES/"
 
 cat > "$CONTENTS/Info.plist" << 'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -33,6 +34,10 @@ cat > "$CONTENTS/Info.plist" << 'EOF'
     <string>Skala</string>
     <key>CFBundleIdentifier</key>
     <string>dev.erca.skala</string>
+    <key>CFBundleIconFile</key>
+    <string>Skala</string>
+    <key>CFBundleIconName</key>
+    <string>Skala</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>

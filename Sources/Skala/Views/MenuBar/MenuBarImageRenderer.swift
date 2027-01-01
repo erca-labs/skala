@@ -40,7 +40,7 @@ enum MenuBarImageRenderer {
 
         guard !items.isEmpty else {
             return MenuBarDisplayList(size: NSSize(width: 24, height: height), scale: scale, isTemplate: true, ops: [
-                .symbol("waveform.path.ecg", size: 12, color: baseColor, rect: NSRect(x: 5, y: 4, width: 14, height: 14))
+                .symbol(NSImage.skalaMark, size: 12, color: baseColor, rect: NSRect(x: 4, y: 3, width: 16, height: 16))
             ])
         }
 

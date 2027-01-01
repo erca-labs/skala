@@ -23,7 +23,7 @@ enum AppSection: String, CaseIterable {
 
     var symbolName: String {
         switch self {
-        case .overview: "waveform.path.ecg"
+        case .overview: "gauge.with.needle"
         case .diagnostics: "doc.text.magnifyingglass"
         case .menuBar: "menubar.rectangle"
         case .cards: "rectangle.grid.2x2"
@@ -52,7 +52,7 @@ final class MainWindowView: FlippedView {
     private let headerBackground = FillView { SkalaTheme.cardSurface }
     private let monitorLabel = MainWindowView.groupLabel("Monitor")
     private let customizeLabel = MainWindowView.groupLabel("Customize")
-    private let brandIcon = SymbolView("waveform.path.ecg", size: 11, color: .secondaryLabelColor)
+    private let brandIcon = SymbolView(NSImage.skalaMark, size: 11, color: .secondaryLabelColor)
     private let brand = LineView("Skala", font: SkalaFont.rounded(11.5), color: .secondaryLabelColor)
     private let sidebarDivider = FillView.divider(0.55)
     private let headerDivider = FillView.divider(0.45)

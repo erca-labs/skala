@@ -1,0 +1,16 @@
+{
+  "fill" : { "solid" : "srgb:0.14118,0.40000,0.87843,1.00000" },
+  "groups" : [
+    {
+      "layers" : [ { "image-name" : "reading.svg", "name" : "reading", "glass" : false } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.3 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    },
+    {
+      "layers" : [ { "image-name" : "marks.svg", "name" : "marks", "opacity" : 0.55, "glass" : false } ],
+      "shadow" : { "kind" : "none", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}

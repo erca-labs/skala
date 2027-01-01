@@ -178,9 +178,31 @@ final class SymbolView: LeafView {
 }
 
 extension NSImage {
+    /// The name of Skala's own mark, for everything that takes the name of an SF Symbol.
+    static let skalaMark = "skala.mark"
+
     static func skalaSymbol(_ name: String, size: CGFloat, weight: NSFont.Weight, color: NSColor) -> NSImage? {
-        NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+        if name == skalaMark { return drawnMark(size: size, color: color) }
+        return NSImage(systemSymbolName: name, accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: size, weight: weight).applying(.init(paletteColors: [color])))
+    }
+
+    /// Three marks on a scale and one reading, on the 24-point grid of brand/mark.svg.
+    private static func drawnMark(size: CGFloat, color: NSColor) -> NSImage {
+        let side = (size * 1.3).rounded()
+        return NSImage(size: NSSize(width: side, height: side), flipped: true) { rect in
+            let unit = rect.width / 24
+            let path = NSBezierPath()
+            path.lineWidth = 2.8 * unit
+            path.lineCapStyle = .round
+            for (x, end) in [(3.5, 11.0), (9.2, 11.0), (14.8, 20.0), (20.5, 11.0)] {
+                path.move(to: NSPoint(x: x * unit, y: 4 * unit))
+                path.line(to: NSPoint(x: x * unit, y: end * unit))
+            }
+            color.setStroke()
+            path.stroke()
+            return true
+        }
     }
 
     /// Draws with the color's alpha applied once; palette rendering would otherwise compound it.
