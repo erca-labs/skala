@@ -31,6 +31,12 @@ chmod +x scripts/build-app.sh
 
 # Launch
 open dist/Skala.app
+
+# Build dist/Skala.dmg to share, for both Apple silicon and Intel
+./scripts/build-app.sh --dmg
+
+# Check the numbers against the Mac you are on
+swift test
 ```
 
 Or open `Package.swift` directly in Xcode.
@@ -46,6 +52,10 @@ Or open `Package.swift` directly in Xcode.
 ## Configuration Export / Import
 
 In **Settings → About & Config**, you can copy/export your layout, menu bar widgets, and theme as a JSON file, or import someone else's preset.
+
+## Design
+
+Read [docs/brand.md](docs/brand.md) before changing how Skala looks or sounds. The landing page is plain files in `site/public`.
 
 ## License
 

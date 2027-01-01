@@ -1,0 +1,46 @@
+# Builds the app and reads a real Mac of each kind, since most of Skala is about what the hardware says.
+name: Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { chip: Apple, runner: macos-15 }
+          - { chip: Intel, runner: macos-15-intel }
+    name: ${{ matrix.chip }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: uname -m && swift --version
+      - run: swift test
+      - run: ./scripts/build-app.sh --dmg
+      - name: The app in the .dmg starts, and stays open
+        run: |
+          hdiutil attach -quiet -mountpoint /tmp/skala dist/Skala.dmg
+          lipo -archs /tmp/skala/Skala.app/Contents/MacOS/Skala
+          /tmp/skala/Skala.app/Contents/MacOS/Skala &
+          sleep 10
+          ps -o pid,%cpu,rss,comm -p $!
+          kill $!
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.chip == 'Apple'
+        with:
+          name: Skala.dmg
+          path: dist/Skala.dmg
+          retention-days: 14

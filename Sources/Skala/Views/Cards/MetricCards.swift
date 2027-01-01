@@ -52,7 +52,8 @@ private final class CPUCard: MetricCardView {
             maxValue: 100, lineWidth: 1.6, fillOpacity: 0.22
         )
         grid.set(cpu.coreUsages, accent: theme.accent)
-        cores.set("\(cpu.physicalCores)P / \(cpu.logicalCores)T")
+        // Apple chips run one thread on each core, so there the two numbers are the same.
+        cores.set(cpu.physicalCores == cpu.logicalCores ? "\(cpu.physicalCores)" : "\(cpu.physicalCores)P / \(cpu.logicalCores)T")
         split.set("\(Int(cpu.userUsage.rounded()))% / \(Int(cpu.systemUsage.rounded()))%")
         load.set([cpu.loadAverage.one, cpu.loadAverage.five, cpu.loadAverage.fifteen]
             .map { String(format: $0 < 9.95 ? "%.1f" : "%.0f", $0) }.joined(separator: " · "))
