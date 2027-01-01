@@ -3,6 +3,16 @@ import XCTest
 
 /// Reads the real Mac it runs on, and checks the numbers against something known.
 final class CollectorTests: XCTestCase {
+    private func run(_ path: String, _ arguments: String...) throws -> String {
+        let tool = Process(), output = Pipe()
+        tool.executableURL = URL(fileURLWithPath: path)
+        tool.arguments = arguments
+        tool.standardOutput = output
+        tool.standardError = FileHandle.nullDevice
+        try tool.run()
+        return String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    }
+
     /// `yes` keeps one core busy, so it has to read as about 100% of a core. Apple chips count time in other units than Intel,
     /// and without converting them this would be 2%.
     func testABusyProcessReadsAsOneCore() throws {
@@ -39,11 +49,7 @@ final class CollectorTests: XCTestCase {
 
     /// Against `vm_stat`, which counts for itself. Apple chips have pages of 16 KB, and Intel of 4 KB.
     func testMemory() throws {
-        let tool = Process(), output = Pipe()
-        tool.executableURL = URL(fileURLWithPath: "/usr/bin/vm_stat")
-        tool.standardOutput = output
-        try tool.run()
-        let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        let text = try run("/usr/bin/vm_stat")
         let memory = MemoryCollector().collect()
         print("memory: \(memory)")
 
@@ -59,14 +65,20 @@ final class CollectorTests: XCTestCase {
         XCTAssertLessThan(Double(parts), Double(memory.totalBytes) * 1.1)
     }
 
-    func testDiskNetworkAndHeat() {
+    func testDiskNetworkAndHeat() throws {
         let disk = DiskCollector().collect()
         print("disk: \(disk)")
         XCTAssertGreaterThan(disk.totalBytes, 10_000_000_000)
         XCTAssertLessThan(disk.usedBytes, disk.totalBytes)
 
         let network = NetworkCollector().collect()
-        XCTAssertEqual(network.isConnected, network.interfaceName != "Offline")
+        // The way out according to macOS. There is none when offline, and through a VPN it isn't one of the Mac's own.
+        let way = try run("/sbin/route", "-n", "get", "default").firstMatch(of: /interface: (en\d+)/)
+        print("network: \(network.interfaceName), macOS says \(way.map { String($0.1) } ?? "none")")
+        if let way {
+            XCTAssertTrue(network.isConnected)
+            XCTAssertEqual(network.interfaceName, String(way.1))
+        }
 
         let heat = ThermalCollector().collect()
         print("heat: \(heat)")
