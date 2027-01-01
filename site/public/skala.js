@@ -95,16 +95,16 @@ export function paint(root, m, { open = new Set(), paused = false, tab = 'cards'
   $('.cards', root).hidden = tab != 'cards'; $('.apps', root).hidden = tab != 'apps';
 }
 
-/* The water. load is how busy it is, from 0 to 1. */
-export function water(svg, phase, load) {
-  const w = svg.clientWidth, h = svg.clientHeight, small = w < 700 ? .7 : 1;
-  $$('path', svg).forEach((el, i) => {
-    const base = h * [.2, .31, .43, .66][i], amp = small * (9 + load * 26) * (1 - i * .12), long = 210 + i * 60;
-    let d = `M0 ${h}`;
-    for (let x = 0; x <= w + 12; x += 12) {
-      const t = phase * (.5 + i * .16) + i * 2.1, swell = Math.sin(x / long + t) + .45 * Math.sin(x / (long * .53) - t * .8);
-      d += `L${x} ${(base - amp * swell).toFixed(1)}`;
-    }
-    el.setAttribute('d', d + `L${w + 12} ${h}Z`);
-  });
+/* The scale. It hangs from the top of its box, from 0 to 100, and one mark is the reading. */
+export function rule(svg, value, { label = '', full = false } = {}) {
+  const w = svg.clientWidth, small = w < 700, each = small ? 2 : 1, big = !!label, tall = (big ? 1 : .72) * (small ? .8 : 1);
+  const inner = full ? w : Math.min(1116, w - 2 * Math.max(20, w * .05)), left = (w - inner) / 2, at = v => left + v / 100 * inner, out = full ? 0 : Math.ceil(left / inner * 100 / each) * each;
+  if (inner < 100) return; // No room, as when the page is being laid out.
+  let on = '', off = '', nums = '';
+  for (let v = -out; v <= 100 + out; v += each) {
+    const d = `M${at(v).toFixed(1)} 0v${((v % 10 ? v % 5 ? 14 : 22 : 34) * tall).toFixed(1)}`; v < 0 || v > 100 ? off += d : on += d;
+    if (big && v % (small ? 20 : 10) == 0 && v >= 0 && v <= 100 && Math.abs(v - value) > (small ? 7 : 3)) nums += `<text x="${at(v).toFixed(1)}" y="${34 * tall + 20}">${v}</text>`;
+  }
+  const x = at(value).toFixed(1), flip = value > 80, end = big ? small ? 84 : 112 : 34 * tall + 14;
+  svg.innerHTML = `<path class="off" d="${off}"/><path d="${on}"/>${nums}<path class="reading" d="M${x} 0V${end}"/>` + (big ? `<text class="value" x="${+x + (flip ? -14 : 14)}" y="${end}" text-anchor="${flip ? 'end' : 'start'}">${Math.round(value)}%<tspan dx="8">${label}</tspan></text>` : '');
 }

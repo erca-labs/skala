@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skala for Mac</title>
-<meta name="claude:search" content="Landing page for Skala, a simple, beautiful and free system monitor that lives in the Mac menu bar. The page looks like a Mac desktop by a blue sea, with a working sample of the app hanging from the menu bar. Click a row to open it, or give the Mac something to do and watch the numbers and the water react. Further down, quit a busy app, drag between light and dark, pick a colour, copy a question for an AI assistant, and read how it works and common questions.">
+<meta name="claude:search" content="Landing page for Skala, a simple, beautiful and free system monitor that lives in the Mac menu bar. A working sample of the app hangs over a wide blue scale, like a ruler, with one mark that shows how busy the sample Mac is. Click a row to open it, or give the Mac something to do and watch the mark move. Further down, quit a busy app, drag between light and dark, pick a colour, and read short answers to common questions.">
 <meta name="description" content="A simple, beautiful and free system monitor for your Mac. See CPU, memory, battery and more at a glance in the menu bar. Open source.">
 <meta name="robots" content="noindex"><!-- Remove at launch. -->
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -13,7 +13,7 @@
 </head>
 <body>
 <svg hidden>
-  <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 13h4.2l2.6-7.5 5 14 2.8-6.5H22"/></symbol>
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M3.5 4v7M9.2 4v7M20.5 4v7"/><path d="M14.8 4v16" style="stroke:var(--reading,currentColor)"/></symbol>
   <symbol id="cpu" viewBox="0 0 16 16"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="2"/><rect x="6" y="6" width="4" height="4" rx=".6"/><path d="M5.5 3V1.2M8 3V1.2M10.500 3V1.200M5.500 14.8V13M8 14.8V13M10.500 14.8V13M3 5.5H1.200M3 8H1.200M3 10.5H1.200M14.800 5.5H13M14.800 8H13M14.800 10.5H13"/></symbol>
   <symbol id="memory" viewBox="0 0 16 16"><rect x="1.2" y="3.8" width="13.6" height="7.2" rx="1.6"/><path d="M4 11v2M6.700 11v2M9.300 11v2M12 11v2M4 3.8V2.600M6.700 3.8V2.600M9.300 3.8V2.600M12 3.8V2.600"/></symbol>
   <symbol id="network" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.4"/><path d="M1.600 8h12.800M8 1.6c-4 3.8-4 9 0 12.8M8 1.6c4 3.8 4 9 0 12.8"/></symbol>
@@ -30,7 +30,7 @@
 <main>
 <div class="hero">
   <div class="words">
-    <span class="mark phone" translate="no"><svg><use href="#pulse"/></svg>Skala</span>
+    <span class="mark phone" translate="no"><svg><use href="#mark"/></svg>Skala</span>
     <h1>A simple, beautiful and free system monitor for your Mac</h1>
     <p>Skala sits in your menu bar and shows your CPU, memory, battery and more at a glance. Click a row for the details.</p>
     <button class="button download" type="button">Download for Mac</button>
@@ -38,10 +38,10 @@
   </div>
 
   <div class="desk">
-    <svg class="sea" aria-hidden="true"><path/><path/><path/><path/></svg>
+    <div class="field"><svg class="rule" aria-hidden="true"></svg></div>
     <div class="menubar">
-      <span class="mark" translate="no"><svg><use href="#pulse"/></svg>Skala</span>
-      <nav><a href="#how">How it works</a><a href="#know">Good to know</a></nav>
+      <span class="mark" translate="no"><svg><use href="#mark"/></svg>Skala</span>
+      <nav><a href="#know">Good to know</a><a href="https://github.com/erca-labs/skala">GitHub</a></nav>
       <button class="item" type="button" aria-expanded="true" aria-controls="skala" aria-label="Skala in the menu bar"></button>
       <svg class="wifi" aria-hidden="true"><use href="#wifi"/></svg><time></time>
     </div>
@@ -50,9 +50,9 @@
     </div>
     <div class="dock" role="group" aria-label="Give this Mac something to do">
       <span>Give this sample Mac something to do</span>
-      <button type="button" data-do="video" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#f4b740"/><path d="M11 21h26v13a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3Z" fill="#3a2703"/><path d="m10.500 15.6 25-5.2 1.2 5.6-25 5.2Z" fill="#fff"/><path d="m15.500 14.6 3.4 5M23 13l3.400 5M30.500 11.5l3.400 5" stroke="#3a2703" stroke-width="3"/><path d="m21.500 25 7 4-7 4Z" fill="#f4b740"/></svg>Export a video</button>
-      <button type="button" data-do="tabs" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><rect x="15" y="9" width="24" height="19" rx="4" fill="#bcd0f8"/><rect x="12" y="14" width="24" height="19" rx="4" fill="#7ea4f0"/><rect x="9" y="19" width="24" height="19" rx="4" fill="#2466e0"/><path d="M13 24h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Open 40 tabs</button>
-      <button type="button" data-do="plug" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#178f57"/><path d="M18 10v8M30 10v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M13 18h22v5a11 11 0 0 1-22 0Z" fill="#fff"/><path d="M24 33v6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>Plug it in</button>
+      <button type="button" data-do="video" aria-pressed="false">Export a video</button>
+      <button type="button" data-do="tabs" aria-pressed="false">Open 40 tabs</button>
+      <button type="button" data-do="plug" aria-pressed="false">Plug it in</button>
     </div>
   </div>
 </div>
@@ -65,6 +65,7 @@
       <p>In Skala you right-click an app to quit it. Here, click <b>Video Editor</b>.</p>
     </div>
     <div class="plate slow">
+      <svg class="rule" aria-hidden="true"></svg>
       <div class="list app">
         <div class="name"><span class="dot"></span>MacBook Pro<span class="total"></span></div><div class="state" role="status"></div>
         <ul></ul>
@@ -73,15 +74,6 @@
       </div>
       <button class="back chip away" type="button">Open it again</button>
     </div>
-  </section>
-
-  <section class="part">
-    <div>
-      <h2>One number for each thing</h2>
-      <p>Most of the time, one number is all you want. When you need more, click the row and it opens: how worn your battery is, what fills your memory, how hard each core works.</p>
-      <div class="picks chips" role="group" aria-label="Open a row"><button type="button" data-pick="cpu">CPU</button><button type="button" data-pick="memory">Memory</button><button type="button" data-pick="network">Network</button><button type="button" data-pick="disk">Disk</button><button type="button" data-pick="battery">Battery</button><button type="button" data-pick="thermal">Thermal</button></div>
-    </div>
-    <div class="plate one"><div class="solo app"></div></div>
   </section>
 
   <section class="wide">
@@ -98,66 +90,28 @@
     </div>
   </section>
 
-  <section class="part">
-    <div>
-      <h2>Ask your AI assistant about it</h2>
-      <p>Not sure what the numbers mean? Skala has no AI of its own, but it writes the question for you, with your Mac’s numbers in it. Copy it, and paste it into the assistant you use.</p>
-      <p>It has your Mac’s name and the apps that are running, so read it before you paste. Your local IP address and file paths are left out unless you add them.</p>
-      <div class="goals chips" role="group" aria-label="What to ask"></div>
-    </div>
-    <div class="plate asks"><div class="letter"><pre tabindex="0" aria-label="A sample prompt"></pre><button class="copy" type="button">Copy Prompt</button></div></div>
-  </section>
-
-  <section class="how" id="how">
-    <h2>How it works</h2>
-    <ol>
-      <li><b>It asks macOS.</b> Your Mac already keeps count of all this. Skala reads the numbers and shows them. It only quits an app when you tell it to.</li>
-      <li><b>Every two seconds.</b> You can choose from one to ten. In Low Power Mode it waits at least five.</li>
-      <li><b>It rests when you don’t look.</b> The list of apps takes the most work to read, so Skala only reads it while you have it open.</li>
-    </ol>
-    <details>
-      <summary>Technical details</summary>
-      <ul>
-        <li>Written in Swift for macOS 14 and later, with AppKit, and SwiftUI for the settings. It uses no code from others.</li>
-        <li>The numbers come from Mach, IOKit and <code>libproc</code>. The processor temperature is read from the SMC, and never written to.</li>
-        <li>An app’s memory is its physical footprint, the same measure that Activity Monitor uses. Its CPU is a share of the whole Mac, from 0 to 100%.</li>
-        <li>In the background, version 0.1.0 used 0.05 seconds of processor time in half a minute, measured on a 2019 MacBook Pro. That is about 0.2% of one core. Its memory was 14 MB after it had started, and 64 MB after its windows had been used.</li>
-        <li>It asks for no administrator password, no screen recording and no accessibility permission.</li>
-      </ul>
-    </details>
-  </section>
-
-  <section class="own">
-    <h2>Free. All of it.</h2>
-    <p>There is no paid version, no trial and no account. Skala never goes online, so nothing about your Mac is sent to anybody, not even to us.</p>
-    <p>The code is open under the MIT licence. You can read it, change it and share it.</p>
-  </section>
-
   <section class="know" id="know">
     <h2>Good to know</h2>
-    <div><h3>Will it slow my Mac down?</h3><p>You won’t notice it. When only the menu bar shows, it uses well under 1% of one processor core.</p></div>
-    <div><h3>Which Macs does it work on?</h3><p>It needs macOS 14 or later. So far it has only been tested on a Mac with an Intel processor, and not yet on one with an Apple chip (M1 or later).</p></div>
+    <div><h3>Will it slow my Mac down?</h3><p>You won’t notice it. It reads the numbers every two seconds, and the list of apps only while you have it open.</p></div>
+    <div><h3>What do the numbers mean?</h3><p>Skala can write the question for you, with your Mac’s numbers in it, to paste into the AI assistant you use. It has no AI of its own.</p></div>
     <div><h3>Does it replace Activity Monitor?</h3><p>No, it’s for the quick look. Activity Monitor is one click away, at the bottom of Skala’s window.</p></div>
-    <div><h3>Why another monitor?</h3><p>The ones we tried cost money, were closed, or were hard to read. You can keep yours: they won’t get in each other’s way.</p></div>
-    <div><h3>What can’t it do?</h3><p>It doesn’t show fan speeds, warn you when something is wrong, or keep a history from day to day.</p></div>
-    <div><h3>What if I see no temperature?</h3><p>Not every Mac lets apps read it. Skala then shows how warm macOS says it is: Nominal, Warm, High or Critical.</p></div>
-    <div><h3>Can it quit any app?</h3><p>Any app of yours. macOS protects some of its own processes, and Skala can’t quit those.</p></div>
-    <div><h3>Does it start with my Mac?</h3><p>If you want. Turn on “Launch Skala at login” in the settings.</p></div>
-    <div><h3>How do I get a new version?</h3><p>Download it here again. Skala never goes online, so it can’t tell you when there is one.</p></div>
-    <div><h3>How do I get rid of it?</h3><p>Quit it and move it to the Trash. Only a small file with your settings is left, <code>dev.erca.skala.plist</code> in Library › Preferences.</p></div>
+    <div><h3>Which Macs does it work on?</h3><p>It needs macOS 14 or later. So far it has only been tested on a Mac with an Intel processor, and not yet on one with an Apple chip (M1 or later).</p></div>
+    <div><h3>What can’t it do?</h3><p>It doesn’t show fan speeds, warn you when something is wrong, or keep a history from day to day. Some Macs don’t let it read the temperature in degrees.</p></div>
+    <div><h3>How do I get rid of it?</h3><p>Quit it and move it to the Trash. Only a small file with your settings is left, <code>dev.erca.skala.plist</code> in Library › Preferences.</p></div>
   </section>
 </div>
 
-<section class="get">
-  <svg class="sea" aria-hidden="true"><path/><path/><path/><path/></svg>
-  <h2>Get Skala</h2>
+<section class="get" id="get">
+  <svg class="rule" aria-hidden="true"></svg>
+  <h2>Free. All of it.</h2>
+  <p>No paid version, no trial and no account. Skala never goes online, so nothing about your Mac is sent to anybody. The code is open, and you can read it, change it and share it.</p>
   <button class="button download" type="button">Download for Mac</button>
-  <small role="status">Free. For macOS 14 or later. Not yet tested on Apple chips.</small>
+  <small role="status">For macOS 14 or later. Not yet tested on Apple chips.</small>
   <details>
     <summary>If your Mac says it can’t verify the app</summary>
     <p>Apple only checks apps from developers who pay for it every year, and Skala is free. Choose Done, then open System Settings, go to Privacy &amp; Security, and click Open Anyway. You do this once for each version you download.</p>
   </details>
-  <footer><p>Skala is Swedish for the marks you measure by.</p><p>Made by <a href="https://erca.dev">ercadev</a></p></footer>
+  <footer><p>Skala is Swedish for scale, the marks you measure by.</p><p>Made by <a href="https://erca.dev">ercadev</a>. <a href="https://github.com/erca-labs/skala">Code on GitHub</a></p></footer>
 </section>
 </main>
 <script type="module" src="desk.js"></script>

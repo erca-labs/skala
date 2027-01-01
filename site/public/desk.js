@@ -1,7 +1,7 @@
 // The first screen: a Mac's desktop, with Skala in the menu bar.
-import { $, $$, still, pct, mac, panel, paint, icon, put, water } from './skala.js';
+import { $, $$, still, pct, mac, panel, paint, icon, put, rule } from './skala.js';
 
-const desk = $('.desk'), skala = $('.skala'), item = $('.item'), sea = $('.desk .sea');
+const desk = $('.desk'), skala = $('.skala'), item = $('.item'), scale = $('.desk .rule');
 const m = mac({ video: false, tabs: false, plug: false }), { now, doing } = m;
 const view = { open: new Set(), paused: false, tab: 'cards', sort: 'cpu' };
 let isOpen = true, seen = true, hurry = 0, timer;
@@ -15,25 +15,24 @@ function draw() {
 function fit() { let h = 24 - 6; for (const el of list.children) h += el.offsetHeight + 6; list.style.height = h + 'px'; }
 function show() { skala.classList.toggle('away', !isOpen); item.setAttribute('aria-expanded', isOpen); }
 
-/* As busy as the Mac, and at rest when nothing happens, so that this page is quiet too. */
-let load = .08, phase = 2, speed = 2.6, before = 0, frame = 0;
-function roll(at) {
-  const dt = Math.min(.05, (at - before) / 1000 || .016); before = at;
-  load += (now.cpu / 100 - load) * dt * 2.2; speed += ((now.cpu > 60 && !view.paused ? 1.1 : 0) - speed) * dt * 1.1; phase += speed * dt;
-  water(sea, phase, load);
-  frame = seen && !document.hidden && (speed > .03 || Math.abs(now.cpu / 100 - load) > .03) ? requestAnimationFrame(roll) : 0;
+/* The mark glides to where the number is, and then the page is still. */
+let at = now.cpu, before = 0, frame = 0;
+const mark = () => rule(scale, at, { label: 'CPU' });
+function roll(t) {
+  const dt = Math.min(.05, (t - before) / 1000 || .016); before = t;
+  at += (now.cpu - at) * Math.min(1, dt * 5); mark();
+  frame = seen && !document.hidden && Math.abs(now.cpu - at) > .05 ? requestAnimationFrame(roll) : 0;
 }
-function stir(push = 0) {
-  if (still.matches) { load = now.cpu / 100; water(sea, phase, load); return; }
-  speed = Math.max(speed, push); if (!frame) { before = performance.now(); frame = requestAnimationFrame(roll); }
+function stir() {
+  if (still.matches) { at = now.cpu; mark(); return; }
+  if (!frame) { before = performance.now(); frame = requestAnimationFrame(roll); }
 }
 
-item.onclick = () => { isOpen = !isOpen; show(); const mark = $('.menubar .mark'); mark.classList.remove('beat'); void mark.offsetWidth; mark.classList.add('beat'); };
+item.onclick = () => { isOpen = !isOpen; show(); };
 $('.dock').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   doing[b.dataset.do] = !doing[b.dataset.do]; b.setAttribute('aria-pressed', doing[b.dataset.do]);
-  b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
-  view.paused = false; isOpen = true; show(); stir(1.2); hurry = 6; clearTimeout(timer); tick();
+  view.paused = false; isOpen = true; show(); stir(); hurry = 6; clearTimeout(timer); tick();
 };
 list.onclick = e => {
   const el = e.target.closest('.card > button')?.parentNode; if (!el) return;
@@ -49,7 +48,7 @@ $$('.download').forEach(b => b.onclick = () => b.nextElementSibling.textContent 
 function tick() {
   if (seen && !document.hidden) {
     if (!view.paused) m.step(hurry ? .42 : .6);
-    draw(); if (now.cpu > 60 || hurry) stir();
+    draw(); stir();
   }
   if (hurry) hurry--;
   timer = setTimeout(tick, hurry && !still.matches ? 260 : 2000);
@@ -57,6 +56,6 @@ function tick() {
 const clock = () => $('time').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 clock(); setInterval(clock, 15000);
 const watcher = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) stir(); }); watcher.observe(desk);
-const sizer = new ResizeObserver(() => { water(sea, phase, load); fit(); }); sizer.observe(sea);
+const sizer = new ResizeObserver(() => { mark(); fit(); }); sizer.observe(scale);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) stir(); });
-draw(); show(); fit(); stir(); timer = setTimeout(tick, 2000);
+draw(); show(); fit(); mark(); timer = setTimeout(tick, 2000);
